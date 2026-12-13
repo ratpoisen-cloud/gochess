@@ -21,6 +21,10 @@
   --move-list-bg: #111111;
   --toast-bg: rgba(18, 18, 19, 0.96);
   --toast-info-bg: rgba(22, 22, 25, 0.96);
+  --tile-bg: rgba(232, 232, 216, 0.025);
+  --tile-hover-bg: rgba(232, 232, 216, 0.055);
+  --tile-border: rgba(232, 232, 216, 0.11);
+  --tile-hover-border: rgba(126, 184, 126, 0.55);
 
   --accent-brand: #7eb87e; /* Updated to logo green */
   --accent: #e8e8d8; /* Milky White from Logo */
@@ -145,6 +149,14 @@
 @media (max-width: 899px) {
   .spell-info-desktop {
     display: none;
+  }
+}
+
+/* On shorter desktop windows, leave enough room for the turn header and game
+   controls below the board without changing the board's measured width. */
+@media (min-width: 900px) and (max-height: 760px) {
+  .board-container {
+    max-width: min(100%, var(--game-main-column-width), calc(100dvh - 280px));
   }
 }
 
@@ -296,13 +308,34 @@ option {
 /* Pixel Tiles (simplified, no 3D effect) */
 .pixel-tile {
   transition: all 0.2s ease;
-  background: var(--bg);
+  background: var(--tile-bg);
+  border: 1px solid var(--tile-border);
   border-radius: var(--radius-8);
 }
 
 .pixel-tile:hover {
   transform: translateY(-2px);
-  background: rgba(232, 232, 216, 0.03);
+  background: var(--tile-hover-bg);
+  border-color: var(--tile-hover-border);
+}
+
+.pixel-tile:focus-visible {
+  outline: 2px solid var(--accent-brand);
+  outline-offset: 3px;
+}
+
+.pixel-tile h3 {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.pixel-tile p {
+  color: var(--text-secondary);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 13px;
+  line-height: 1.55;
+  letter-spacing: 0.01em;
+  opacity: 0.88;
 }
 
 .pixel-tile:active {
@@ -310,12 +343,12 @@ option {
 }
 
 .pixel-tile-primary {
-  background: var(--bg);
+  background: var(--tile-bg);
 }
 
 .pixel-tile-primary:hover {
   transform: translateY(-2px);
-  background: rgba(232, 232, 216, 0.05);
+  background: var(--tile-hover-bg);
 }
 
 .pixel-tile-disabled {

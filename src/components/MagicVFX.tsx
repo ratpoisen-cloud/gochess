@@ -58,7 +58,9 @@ const COLORS = {
   blast: ['#ff4444', '#ff8800', '#ffcc00', '#444444'],
   jump: ['#44ff44', '#aaffaa', '#00ff88'],
   portal: ['#a020f0', '#ff00ff', '#5500aa', '#000000'],
-  confetti: ['#f0f0f0', '#ff4444', '#121416', '#accent-brand'],
+  // Акцентный цвет сюда не кладём литералом: '#accent-brand' невалиден как
+  // fillStyle. Для конфетти берём значение CSS-переменной — см. resolveAccentBrand.
+  confetti: ['#f0f0f0', '#ff4444', '#121416'],
   sparkle: ['#ffd700', '#ffec8b', '#fff8dc', '#daa520'],
   shield: ['#ffd700', '#ffaa00', '#ffcc44', '#ffee88'],
   barricade: ['#8c929a', '#6c727a', '#a0a8b0', '#4a4e54'],
@@ -68,6 +70,23 @@ const COLORS = {
 const FALLBACK_SQUARE_SIZE = 60
 const MAX_FRAME_MS = 100
 const PIXEL_RATIO_CAP = 2
+// Потолок живых частиц: при быстрых повторных триггерах массив не растёт без предела.
+const MAX_PARTICLES = 400
+
+let accentBrandCache: string | null = null
+
+/** Значение --accent-brand из CSS: читается один раз и кэшируется. */
+function resolveAccentBrand(): string {
+  if (accentBrandCache) return accentBrandCache
+  let value = ''
+  try {
+    value = getComputedStyle(document.documentElement).getPropertyValue('--accent-brand').trim()
+  } catch {
+    value = ''
+  }
+  accentBrandCache = value || '#7eb87e'
+  return accentBrandCache
+}
 
 export const MagicVFX = forwardRef<MagicVFXHandle, { boardWidth: number }>(({ boardWidth }, ref) => {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -292,9 +311,32 @@ export const MagicVFX = forwardRef<MagicVFXHandle, { boardWidth: number }>(({ bo
           })
         }
         break
+      case 'confetti':
+        count = 50
+        typeColors = [...COLORS.confetti, resolveAccentBrand()]
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2
+          const force = Math.random() * 6 + 3
+          newParticles.push({
+            x: config.x,
+            y: config.y,
+            size: Math.random() * 4 + 2,
+            color: typeColors[Math.floor(Math.random() * typeColors.length)],
+            vx: Math.cos(angle) * force,
+            vy: Math.sin(angle) * force - 4,
+            rotation: Math.random() * Math.PI * 2,
+            rotationSpeed: (Math.random() - 0.5) * 0.3,
+            alpha: 1,
+            decay: 0.015,
+            gravity: 0.12,
+            friction: 0.97,
+            shrink: 0.98
+          })
+        }
+        break
     }
 
-    particlesRef.current = [...particlesRef.current, ...newParticles]
+    particlesRef.current = [...particlesRef.current, ...newParticles].slice(-MAX_PARTICLES)
     ensureRunning()
   }
 

@@ -181,7 +181,7 @@ export default function AtomicLocalPage() {
       <div className="game-layout-container">
         <div className="game-main-column">
           <div className="mx-auto mb-[var(--space-12)] grid grid-cols-3 items-center px-[var(--space-8)]" style={{ width: stableWidth || '100%' }}>
-            <div className="flex items-center gap-[var(--space-8)] text-[var(--font-size-sm)] font-bold">
+            <div className="flex items-center gap-[var(--space-8)] text-sm font-bold">
               <img src={`${BASE}emojis/online/bomb.png`} alt="mode" className="w-5 h-5 object-contain" style={{ imageRendering: 'pixelated' }} />
               <span className="text-[var(--accent-brand)] uppercase tracking-widest">Атомные</span>
             </div>
@@ -194,11 +194,11 @@ export default function AtomicLocalPage() {
             </div>
             <div className="text-right">
               {isGameOver ? (
-                <span className="text-[var(--font-size-sm)] font-bold text-text-secondary opacity-60 uppercase tracking-widest">
+                <span className="text-sm font-bold text-text-secondary opacity-60 uppercase tracking-widest">
                   Игра окончена
                 </span>
               ) : (
-                <span className={`text-[var(--font-size-sm)] font-bold uppercase tracking-widest ${turn === 'w' ? 'text-[var(--accent-brand)] animate-pulse' : 'text-text opacity-60'}`}>
+                <span className={`text-sm font-bold uppercase tracking-widest ${turn === 'w' ? 'text-[var(--accent-brand)] animate-pulse' : 'text-text opacity-60'}`}>
                   {turn === 'w' ? 'Ход белых' : 'Ход чёрных'}
                 </span>
               )}

@@ -448,6 +448,57 @@ const getSquareCenter = (square: string) => {
       }
     }
 
+    if (isSpellMode && activeSpell === 'divineGrace' && hoveredSquare) {
+      const col = hoveredSquare.charCodeAt(0) - 97
+      const row = parseInt(hoveredSquare[1])
+      for (let dc = -1; dc <= 1; dc++) {
+        for (let dr = -1; dr <= 1; dr++) {
+          const c = col + dc
+          const r = row + dr
+          if (c >= 0 && c < 8 && r >= 1 && r <= 8) {
+            styles[String.fromCharCode(97 + c) + r] = { background: 'rgba(255, 215, 0, 0.25)', outline: '1px solid rgba(255, 215, 0, 0.45)' }
+          }
+        }
+      }
+    }
+
+    if (isSpellMode && activeSpell === 'barricade' && hoveredSquare) {
+      const halfMoveCount = spellPlyCount ?? 0
+      const occupied = !!game.get(hoveredSquare as any) || (parsedSpellState?.impassableSquares?.[hoveredSquare] ?? 0) > halfMoveCount
+      styles[hoveredSquare] = {
+        background: occupied ? 'rgba(255, 68, 68, 0.3)' : 'rgba(126, 184, 126, 0.35)',
+        outline: occupied ? '2px solid rgba(255, 68, 68, 0.7)' : '2px solid rgba(126, 184, 126, 0.8)',
+      }
+    }
+
+    if (isSpellMode && activeSpell === 'chainLightning' && hoveredSquare) {
+      const targetPiece = game.get(hoveredSquare as any)
+      const validTarget = targetPiece && targetPiece.color !== playerColor && targetPiece.type !== 'k'
+      styles[hoveredSquare] = {
+        background: validTarget ? 'rgba(93, 180, 255, 0.45)' : 'rgba(255, 68, 68, 0.25)',
+        outline: validTarget ? '2px solid rgba(120, 224, 255, 0.9)' : '2px solid rgba(255, 68, 68, 0.5)',
+      }
+      if (validTarget) {
+        const col = hoveredSquare.charCodeAt(0) - 97
+        const row = parseInt(hoveredSquare[1])
+        const dirs: [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1]]
+        for (const [dc, dr] of dirs) {
+          const nc = col + dc
+          const nr = row + dr
+          if (nc >= 0 && nc < 8 && nr >= 1 && nr <= 8) {
+            const nSq = `${String.fromCharCode(nc + 97)}${nr}`
+            const np = game.get(nSq as any)
+            if (np && np.color !== playerColor && np.type !== 'k') {
+              styles[nSq] = {
+                background: 'rgba(255, 230, 100, 0.38)',
+                outline: '2px solid rgba(93, 180, 255, 0.85)',
+              }
+            }
+          }
+        }
+      }
+    }
+
     if (isSpellMode && activeSpell === 'shield' && hoveredSquare) {
       styles[hoveredSquare] = { background: 'rgba(50, 255, 100, 0.15)', outline: '2px solid rgba(50, 255, 100, 0.5)' }
     }
@@ -501,19 +552,43 @@ const getSquareCenter = (square: string) => {
           boxShadow: '0 0 15px var(--accent-brand), inset 0 0 10px var(--accent-brand)'
         }
       }
+      Object.keys(parsedSpellState.blessedSquares || {}).forEach(sq => {
+        if (parsedSpellState.blessedSquares[sq] > halfMoveCount) {
+          styles[sq] = {
+            ...styles[sq],
+            boxShadow: '0 0 14px rgba(255, 215, 0, 0.45), inset 0 0 10px rgba(255, 235, 130, 0.55)'
+          }
+        }
+      })
       Object.keys(parsedSpellState.impassableSquares).forEach(sq => {
         if (parsedSpellState.impassableSquares[sq] > halfMoveCount) {
           styles[sq] = {
             ...styles[sq],
-            background: 'rgba(40, 40, 40, 0.6)',
-            boxShadow: 'inset 0 0 15px rgba(0, 0, 0, 0.5)',
+            background: 'rgba(24, 26, 30, 0.72)',
+            boxShadow: 'inset 0 0 12px rgba(0, 0, 0, 0.8)',
           }
         }
       })
     }
 
     return styles
-  }, [isSpellMode, activeSpell, hoveredSquare, portalStart, mirageStart, berserkTarget, parsedSpellState, spellPlyCount, moveHistory.length])
+  }, [isSpellMode, activeSpell, hoveredSquare, portalStart, mirageStart, berserkTarget, parsedSpellState, spellPlyCount, moveHistory.length, game, playerColor])
+
+  const activeSpellOverlays = useMemo(() => {
+    if (!isSpellMode || !parsedSpellState) {
+      return { impassable: [], blessed: [], shielded: [], frozen: [], portals: [] }
+    }
+    const halfMoveCount = spellPlyCount ?? 0
+    return {
+      impassable: Object.keys(parsedSpellState.impassableSquares || {}).filter(sq => parsedSpellState.impassableSquares[sq] > halfMoveCount),
+      blessed: Object.keys(parsedSpellState.blessedSquares || {}).filter(sq => parsedSpellState.blessedSquares[sq] > halfMoveCount),
+      shielded: Object.keys(parsedSpellState.shieldedSquares || {}).filter(sq => parsedSpellState.shieldedSquares[sq] > halfMoveCount),
+      frozen: Object.keys(parsedSpellState.frozenSquares || {}).filter(sq => parsedSpellState.frozenSquares[sq] > halfMoveCount),
+      portals: parsedSpellState.portals && parsedSpellState.portals.expiry > halfMoveCount
+        ? [parsedSpellState.portals.from, parsedSpellState.portals.to]
+        : [],
+    }
+  }, [isSpellMode, parsedSpellState, spellPlyCount])
 
   // Stabilize loading: once loaded, never unmount layout
   const [initialLoadComplete, setInitialLoadComplete] = useState(false)
@@ -576,7 +651,7 @@ const getSquareCenter = (square: string) => {
             className="mx-auto mb-[var(--space-12)] grid grid-cols-3 items-center px-[var(--space-8)]"
             style={{ width: stableWidth || '100%', maxWidth: '100%' }}
           >
-            <div className="flex items-center gap-[var(--space-8)] text-[var(--font-size-sm)] font-bold">
+            <div className="flex items-center gap-[var(--space-8)] text-sm font-bold">
               <span className="text-[var(--accent-brand)] truncate">
                 {opponentJoined ? (opponentName || 'Соперник') : 'Ожидание...'}
               </span>
@@ -628,12 +703,12 @@ const getSquareCenter = (square: string) => {
 
             <div className="text-right">
               {gameOver && (
-                <span className="text-[var(--font-size-sm)] font-bold text-text-secondary opacity-60 uppercase tracking-widest">
+                <span className="text-sm font-bold text-text-secondary opacity-60 uppercase tracking-widest">
                   Игра окончена
                 </span>
               )}
               {!gameOver && (
-                <span className={`text-[var(--font-size-sm)] font-bold uppercase tracking-widest ${
+                <span className={`text-sm font-bold uppercase tracking-widest ${
                   isMyTurn ? 'text-[var(--accent-brand)] animate-pulse' : 'text-text-secondary opacity-60'
                 }`}>
                   {isMyTurn ? 'Ваш ход' : 'Ход соперника'}
@@ -643,7 +718,13 @@ const getSquareCenter = (square: string) => {
           </div>
 
           {isSpellMode && stableWidth > 0 && (
-            <div className="mx-auto mb-0 flex justify-center" style={{ width: stableWidth || '100%', maxWidth: '100%' }} onClick={(e) => e.stopPropagation()}>
+            <div className="mx-auto mb-1 flex flex-col gap-1" style={{ width: stableWidth || '100%', maxWidth: '100%' }} onClick={(e) => e.stopPropagation()}>
+              <div className="flex items-center justify-between px-1 text-[9px] font-bold tracking-wider text-text-secondary select-none">
+                <span className="uppercase">Мана соперника</span>
+                <span className="text-[#5db4ff]">
+                  {parsedSpellState?.mana?.[playerColor === 'w' ? 'b' : 'w'] ?? 10} / 10
+                </span>
+              </div>
               <SpellBar
                 playerColor={playerColor === 'w' ? 'b' : 'w'}
                 currentCharges={parsedSpellState?.charges[playerColor === 'w' ? 'b' : 'w'] ?? defaultCharges(playerColor === 'w' ? 'b' : 'w')}
@@ -687,6 +768,11 @@ const getSquareCenter = (square: string) => {
                   arePiecesDraggable={!gameOver}
                   customSquareStyles={spellCustomSquareStyles}
                   bombs={activeBombs}
+                  impassableSquares={activeSpellOverlays.impassable}
+                  blessedSquares={activeSpellOverlays.blessed}
+                  shieldedSquares={activeSpellOverlays.shielded}
+                  frozenSquares={activeSpellOverlays.frozen}
+                  portalSquares={activeSpellOverlays.portals}
                   onSquareMouseEnter={isSpellMode && activeSpell ? (sq: string) => setHoveredSquare(sq) : undefined}
                   onSquareMouseLeave={isSpellMode && activeSpell ? () => setHoveredSquare(null) : undefined}
                 />
@@ -709,7 +795,7 @@ const getSquareCenter = (square: string) => {
               </>
             ) : (
               <div className="w-full h-full aspect-square flex items-center justify-center bg-[var(--surface-elevated)] rounded-xl animate-pulse">
-                <div className="text-[var(--font-size-xs)] text-text-secondary opacity-50 text-center p-4">
+                <div className="text-xs text-text-secondary opacity-50 text-center p-4">
                   Загрузка шахматной доски...
                 </div>
               </div>
@@ -807,7 +893,7 @@ const getSquareCenter = (square: string) => {
               className="mx-auto mt-4 py-[var(--space-12)] px-[var(--space-16)] bg-[var(--surface-elevated)] border border-[var(--border)] rounded-[var(--radius-14)] text-center animate-modal-pixel-in shadow-xl"
               style={{ width: stableWidth || '100%', maxWidth: '100%' }}
             >
-              <p className="text-[var(--font-size-sm)] font-bold text-[var(--accent-brand)] uppercase tracking-[0.2em]">
+              <p className="text-sm font-bold text-[var(--accent-brand)] uppercase tracking-[0.2em]">
                 {resultText}
               </p>
             </div>
@@ -833,7 +919,7 @@ const getSquareCenter = (square: string) => {
           {!opponentJoined && (
             <Card padding="sm" className="border-[var(--accent-brand)] shadow-[0_0_20px_rgba(126,184,126,0.1)]">
               <div className="flex items-center justify-between mb-[var(--space-12)]">
-                <h3 className="text-[var(--font-size-sm)] font-bold text-[var(--accent-brand)] uppercase tracking-widest">Пригласить друга</h3>
+                <h3 className="text-sm font-bold text-[var(--accent-brand)] uppercase tracking-widest">Пригласить друга</h3>
                 <span className="w-2 h-2 rounded-full bg-[var(--accent-brand)] animate-pulse" />
               </div>
               <div className="space-y-[var(--space-12)]">
@@ -887,7 +973,7 @@ const getSquareCenter = (square: string) => {
             <Card padding="sm">
               <div className="flex items-center justify-between mb-[var(--space-12)]">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-[var(--font-size-sm)] font-semibold text-text">Ходы</h3>
+                  <h3 className="text-sm font-semibold text-text">Ходы</h3>
                   <button
                     onClick={copyPgn}
                     title="Копировать PGN"

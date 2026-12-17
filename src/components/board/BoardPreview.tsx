@@ -116,10 +116,9 @@ export default function BoardPreview({
                   className="absolute inset-0 z-10"
                   style={{ 
                     backgroundColor: '#1a1c2c', // Deep Ocean-style base
-                    backgroundImage: `url(${BASE}engine/fog.svg)`,
+                    backgroundImage: `url(${BASE}engine/fog.png)`,
                     backgroundSize: '300%', // Smaller zoom for small preview
                     backgroundBlendMode: 'overlay',
-                    filter: 'grayscale(1) contrast(1.1) brightness(0.9)',
                     imageRendering: 'pixelated'
                   }}
                 />

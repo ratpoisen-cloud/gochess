@@ -73,7 +73,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
       </button>
       <form onSubmit={handleSubmit} className="space-y-[var(--space-16)]">
         <div className="space-y-[var(--space-8)] text-left">
-          <label className="text-[var(--font-size-xs)] text-[var(--accent-brand)] font-medium px-[var(--space-4)]">
+          <label className="text-xs text-[var(--accent-brand)] font-medium px-[var(--space-4)]">
             Email
           </label>
           <input
@@ -84,12 +84,12 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
             inputMode="email"
             autoComplete="email"
             enterKeyHint="next"
-            className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-[var(--radius-8)] p-[12px] text-text text-[var(--font-size-sm)] focus:outline-none focus:border-[var(--accent-brand)] transition-colors placeholder:text-[var(--input-placeholder)]"
+            className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-[var(--radius-8)] p-[12px] text-text text-sm focus:outline-none focus:border-[var(--accent-brand)] transition-colors placeholder:text-[var(--input-placeholder)]"
           />
         </div>
 
         <div className="space-y-[var(--space-8)] text-left">
-          <label className="text-[var(--font-size-xs)] text-[var(--accent-brand)] font-medium px-[var(--space-4)]">
+          <label className="text-xs text-[var(--accent-brand)] font-medium px-[var(--space-4)]">
             Пароль
           </label>
           <input
@@ -99,7 +99,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
             placeholder="••••••••"
             autoComplete="current-password"
             enterKeyHint="done"
-            className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-[var(--radius-8)] p-[12px] text-text text-[var(--font-size-sm)] focus:outline-none focus:border-[var(--accent-brand)] transition-colors placeholder:text-[var(--input-placeholder)]"
+            className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-[var(--radius-8)] p-[12px] text-text text-sm focus:outline-none focus:border-[var(--accent-brand)] transition-colors placeholder:text-[var(--input-placeholder)]"
           />
         </div>
 
@@ -112,7 +112,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
             <div className="w-full border-t border-[color-mix(in_srgb,var(--border)_40%,transparent)]"></div>
           </div>
           <div className="relative flex justify-center">
-            <span className="bg-[var(--bg)] px-[var(--space-12)] text-[var(--font-size-xs)] text-text-secondary uppercase tracking-widest">
+            <span className="bg-[var(--bg)] px-[var(--space-12)] text-xs text-text-secondary uppercase tracking-widest">
               Или
             </span>
           </div>
@@ -128,7 +128,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
           Google
         </Button>
 
-        <p className="text-[var(--font-size-xs)] text-text-secondary mt-[var(--space-16)]">
+        <p className="text-xs text-text-secondary mt-[var(--space-16)]">
           {isLogin ? 'Нет аккаунта?' : 'Уже есть аккаунт?'}{' '}
           <button
             type="button"

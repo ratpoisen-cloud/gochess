@@ -245,7 +245,7 @@ export default function BotPage() {
               style={{ width: stableWidth || '100%', maxWidth: '100%' }}
             >
               {/* Left: Bot Info */}
-              <div className="flex items-center gap-[var(--space-8)] text-[var(--font-size-sm)] font-bold">
+              <div className="flex items-center gap-[var(--space-8)] text-sm font-bold">
                 <img 
                   src={`${import.meta.env.BASE_URL || '/'}emojis/bot_new.png`} 
                   alt="bot" 
@@ -268,11 +268,11 @@ export default function BotPage() {
               {/* Right: Turn Status */}
               <div className="text-right">
                 {isGameOver ? (
-                  <span className="text-[var(--font-size-sm)] font-bold text-text-secondary opacity-60 uppercase tracking-widest">
+                  <span className="text-sm font-bold text-text-secondary opacity-60 uppercase tracking-widest">
                     Игра окончена
                   </span>
                 ) : (
-                  <span className={`text-[var(--font-size-sm)] font-bold uppercase tracking-widest ${
+                  <span className={`text-sm font-bold uppercase tracking-widest ${
                     !isBotThinking && currentTurn === playerColor ? 'text-[var(--accent-brand)] animate-pulse' : 'text-text-secondary opacity-60'
                   }`}>
                     {isBotThinking ? 'Ход соперника' : currentTurn === playerColor ? 'Ваш ход' : 'Ход соперника'}
@@ -326,7 +326,7 @@ export default function BotPage() {
                 </>
               ) : (
                 <div className="w-full h-full flex items-center justify-center bg-[var(--surface-elevated)] rounded-xl animate-pulse">
-                  <div className="text-[var(--font-size-xs)] text-text-secondary opacity-50 text-center p-4">
+                  <div className="text-xs text-text-secondary opacity-50 text-center p-4">
                     Загрузка шахматной доски...
                   </div>
                 </div>
@@ -338,7 +338,7 @@ export default function BotPage() {
             <Card padding="sm">
               <div className="flex items-center justify-between mb-[var(--space-12)]">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-[var(--font-size-sm)] font-semibold text-text">История ходов</h3>
+                  <h3 className="text-sm font-semibold text-text">История ходов</h3>
                   <button 
                     onClick={copyPgn}
                     title="Копировать PGN"
@@ -352,7 +352,7 @@ export default function BotPage() {
                 </div>
               </div>
               <div
-                className="max-h-[350px] max-sm:max-h-[30dvh] overflow-y-auto space-y-1 text-[var(--font-size-xs)]"
+                className="max-h-[350px] max-sm:max-h-[30dvh] overflow-y-auto space-y-1 text-xs"
                 style={{ background: 'var(--bg)', borderRadius: 'var(--radius-8)', padding: 'var(--space-12)' }}
               >
                 {moveHistory.length === 0 ? (

@@ -24,11 +24,13 @@ const ModeTile = ({ to, title, icon, description }: { to: string, title: string,
       <img
         src={`${BASE}emojis/online/${icon}`}
         alt={title}
+        decoding="async"
+        loading="lazy"
         className="w-[96px] h-[96px] object-contain"
         style={{ imageRendering: 'pixelated' }}
       />
     </div>
-    <h3 className="text-[var(--font-size-sm)] font-bold mb-[var(--space-10)] text-center transition-colors duration-200 group-hover:text-white uppercase tracking-widest">
+    <h3 className="text-sm font-bold mb-[var(--space-10)] text-center transition-colors duration-200 group-hover:text-white uppercase tracking-widest">
       {title}
     </h3>
     <p className="text-text-secondary text-[11px] text-center leading-[1.6] max-w-[170px] opacity-60 group-hover:opacity-100 transition-opacity">
@@ -104,6 +106,7 @@ export default function OfflineHubPage() {
             <img
               src={`${BASE}logo/gochess_wordmark_dark.svg`}
               alt="GoChess"
+              decoding="async"
               className="h-[28px] w-auto"
             />
           </Link>
@@ -168,7 +171,7 @@ export default function OfflineHubPage() {
           {/* Recent Offline Games */}
           {user && recentGames.length > 0 && (
             <section className="mb-[var(--space-48)]">
-              <h3 className="text-[var(--font-size-sm)] font-bold text-text mb-[var(--space-12)] uppercase tracking-widest text-center">
+              <h3 className="text-sm font-bold text-text mb-[var(--space-12)] uppercase tracking-widest text-center">
                 Последние локальные партии
               </h3>
 

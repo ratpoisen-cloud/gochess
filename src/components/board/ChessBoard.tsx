@@ -54,6 +54,11 @@ interface ChessBoardProps {
   onSquareMouseEnter?: (square: string) => void
   onSquareMouseLeave?: () => void
   bombs?: string[]
+  impassableSquares?: string[]
+  blessedSquares?: string[]
+  shieldedSquares?: string[]
+  frozenSquares?: string[]
+  portalSquares?: string[]
 }
 
 export default function ChessBoard({
@@ -79,6 +84,11 @@ export default function ChessBoard({
   onSquareMouseEnter,
   onSquareMouseLeave,
   bombs = [],
+  impassableSquares = [],
+  blessedSquares = [],
+  shieldedSquares = [],
+  frozenSquares = [],
+  portalSquares = [],
 }: ChessBoardProps) {
   const { getTheme, getPieceUrl, selectedPieceSet, isPixelArt, pieceHeight, pieceBottomMargin } = useBoardStore()
   const theme = getTheme()
@@ -97,10 +107,24 @@ export default function ChessBoard({
   const prevPositionRef = useRef<string | null>(null)
   const [moveFx, setMoveFx] = useState<{ seq: number; items: MoveFxItem[] } | null>(null)
 
+  // Идёт ли сейчас анимация хода (react-chessboard двигает фигуру
+  // animationDuration мс): на это время тени фигур отключаются через
+  // --piece-shadow на контейнере — GPU-фильтр на летящей фигуре не пересчитывается.
+  const [isBoardAnimating, setIsBoardAnimating] = useState(false)
+  const boardAnimTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => {
+    if (boardAnimTimerRef.current) clearTimeout(boardAnimTimerRef.current)
+  }, [])
+
   useEffect(() => {
     const prev = prevPositionRef.current
     prevPositionRef.current = currentPosition
     if (!prev || !currentPosition) return
+    if (prev !== currentPosition) {
+      setIsBoardAnimating(true)
+      if (boardAnimTimerRef.current) clearTimeout(boardAnimTimerRef.current)
+      boardAnimTimerRef.current = setTimeout(() => setIsBoardAnimating(false), animationDuration)
+    }
     const move = analyzeMove(prev, currentPosition)
     if (!move) return
     setMoveFx((current) => ({
@@ -224,9 +248,10 @@ export default function ChessBoard({
               marginBottom: squareWidth * bottomMargin,
               objectFit: 'contain',
               imageRendering: pixelArt ? 'pixelated' : 'auto',
-              filter: isDragging
-                ? 'drop-shadow(0 8px 16px rgba(0,0,0,0.5))'
-                : 'drop-shadow(0 2px 4px rgba(0,0,0,0.3))',
+              // Тень — в CSS-переменной --piece-shadow (index.css): на время
+              // перетаскивания и анимации хода отключается (см. контейнер ниже),
+              // в покое выглядит как раньше.
+              filter: isDragging ? 'none' : 'var(--piece-shadow)',
               transform: isDragging ? 'scale(1.05)' : 'none',
             }}
             draggable={false}
@@ -258,6 +283,11 @@ export default function ChessBoard({
     isCheckmate,
     defeatedKingSquare,
     bombs,
+    impassableSquares,
+    blessedSquares,
+    shieldedSquares,
+    frozenSquares,
+    portalSquares,
     moveFx,
     animationDuration,
     getPiece: (square: string) => (game?.get ? game.get(square as any) : null),
@@ -296,6 +326,7 @@ export default function ChessBoard({
         '--board-highlight-capture': theme.highlightCapture,
         '--board-highlight-capture-shadow': theme.highlightCaptureShadow,
         '--board-highlight-selected': theme.highlightSelected,
+        ...(isBoardAnimating ? { '--piece-shadow': 'none' } : {}),
       } as React.CSSProperties}
     >
       {customCursor && (

@@ -346,7 +346,7 @@ export default function LocalPage() {
       <div className="game-layout-container">
           <div className="game-main-column">
             <div className="mx-auto mb-[var(--space-12)] grid grid-cols-3 items-center px-[var(--space-8)]" style={{ width: stableWidth || '100%' }}>
-              <div className="flex items-center gap-[var(--space-8)] text-[var(--font-size-sm)] font-bold min-w-0">
+              <div className="flex items-center gap-[var(--space-8)] text-sm font-bold min-w-0">
                 <img src={`${BASE}emojis/online/${isRapid ? 'rapid' : 'classic'}.png`} alt="mode" className="w-5 h-5 object-contain shrink-0" />
                 <span className="text-[var(--accent-brand)] truncate">{whiteName} vs {blackName}</span>
               </div>
@@ -359,11 +359,11 @@ export default function LocalPage() {
               </div>
               <div className="text-right">
                 {isActuallyGameOver || manualGameOver ? (
-                  <span className="text-[var(--font-size-sm)] font-bold text-text-secondary opacity-60 uppercase tracking-widest">
+                  <span className="text-sm font-bold text-text-secondary opacity-60 uppercase tracking-widest">
                     Игра окончена
                   </span>
                 ) : (
-                  <span className={`text-[var(--font-size-sm)] font-bold uppercase tracking-widest ${currentTurn === 'w' ? 'text-[var(--accent-brand)] animate-pulse' : 'text-text opacity-60'}`}>
+                  <span className={`text-sm font-bold uppercase tracking-widest ${currentTurn === 'w' ? 'text-[var(--accent-brand)] animate-pulse' : 'text-text opacity-60'}`}>
                     {currentTurn === 'w' ? 'Ход белых' : 'Ход чёрных'}
                   </span>
                 )}
@@ -455,8 +455,8 @@ export default function LocalPage() {
         <div className="space-y-6 pt-4 text-left">
           <div className="space-y-3">
             <label className="text-[10px] font-bold text-text-secondary uppercase tracking-widest block px-1">Игроки</label>
-            <input type="text" value={whiteName} onChange={e => setWhiteName(e.target.value)} className="w-full bg-[rgba(255,255,255,0.03)] border border-[var(--border)] rounded-[var(--radius-8)] p-3 text-[var(--font-size-sm)] focus:border-[var(--accent-brand)] outline-none transition-colors" placeholder="Белые" />
-            <input type="text" value={blackName} onChange={e => setBlackName(e.target.value)} className="w-full bg-[rgba(255,255,255,0.03)] border border-[var(--border)] rounded-[var(--radius-8)] p-3 text-[var(--font-size-sm)] focus:border-[var(--accent-brand)] outline-none transition-colors" placeholder="Чёрные" />
+            <input type="text" value={whiteName} onChange={e => setWhiteName(e.target.value)} className="w-full bg-[rgba(255,255,255,0.03)] border border-[var(--border)] rounded-[var(--radius-8)] p-3 text-sm focus:border-[var(--accent-brand)] outline-none transition-colors" placeholder="Белые" />
+            <input type="text" value={blackName} onChange={e => setBlackName(e.target.value)} className="w-full bg-[rgba(255,255,255,0.03)] border border-[var(--border)] rounded-[var(--radius-8)] p-3 text-sm focus:border-[var(--accent-brand)] outline-none transition-colors" placeholder="Чёрные" />
           </div>
 
           {isRapid && (

@@ -22,7 +22,9 @@ class SoundManager {
 
   constructor() {
     this.loadPreferences();
-    this.init();
+    // Аудио не создаём здесь: все варианты грузились на старте (в том числе
+    // на лобби, где звуки вообще не нужны). Элементы создаются лениво при
+    // первом play() конкретного события — см. getVariants.
     this.unlockOnInteraction();
   }
 
@@ -52,32 +54,39 @@ class SoundManager {
     document.addEventListener('click', unlock, { once: true });
   }
 
-  private init() {
-    this.loadSound('select', ['select.mp3']);
-    this.loadSound('modal', ['modal.mp3']);
-    this.loadSound('move', ['move-1.mp3', 'move-2.mp3', 'move-3.mp3', 'move-4.mp3']);
-    this.loadSound('capture', ['capture-default-1.mp3', 'capture-default-2.mp3']);
-    this.loadSound('check', ['check-1.mp3', 'check-2.mp3', 'check-3.mp3']);
-    this.loadSound('checkmate', ['checkmate-1.mp3']);
-    this.loadSound('promote', ['promotion-1.mp3', 'promotion-2.mp3']);
-    this.loadSound('blast', ['hegrenade-1.wav']);
-  }
+  private static readonly SOUND_FILES: Record<SoundEvent, string[]> = {
+    select: ['select.mp3'],
+    modal: ['modal.mp3'],
+    move: ['move-1.mp3', 'move-2.mp3', 'move-3.mp3', 'move-4.mp3'],
+    capture: ['capture-default-1.mp3', 'capture-default-2.mp3'],
+    check: ['check-1.mp3', 'check-2.mp3', 'check-3.mp3'],
+    checkmate: ['checkmate-1.mp3'],
+    promote: ['promotion-1.mp3', 'promotion-2.mp3'],
+    // Раньше был WAV 70 КБ (8-бит, 22050 Гц); теперь MP3 40 кбит/с ≈ 16 КБ.
+    blast: ['hegrenade-1.mp3'],
+    gameStart: [],
+    gameEnd: [],
+  };
 
-  private loadSound(event: SoundEvent, files: string[]) {
-    const audioElements = files.map(file => {
+  /** Варианты события: создаются (и начинают грузиться) только при первом play(). */
+  private getVariants(event: SoundEvent): HTMLAudioElement[] {
+    const cached = this.sounds.get(event);
+    if (cached) return cached;
+    const audioElements = SoundManager.SOUND_FILES[event].map(file => {
       const audio = new Audio(`${SOUNDS_PATH}${file}`);
       audio.preload = 'auto';
       audio.volume = this.volume;
       return audio;
     });
     this.sounds.set(event, audioElements);
+    return audioElements;
   }
 
   public play(event: SoundEvent) {
     if (!this.enabled || this.volume <= 0) return;
 
-    const variants = this.sounds.get(event);
-    if (!variants || variants.length === 0) return;
+    const variants = this.getVariants(event);
+    if (variants.length === 0) return;
 
     const sound = variants[Math.floor(Math.random() * variants.length)];
     sound.currentTime = 0;

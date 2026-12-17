@@ -44,16 +44,18 @@ function HubTile({ to, icon, title, description, variant = 'secondary' }: HubTil
       className={`group flex flex-col items-center justify-center min-h-[230px] p-[28px_20px] rounded-[var(--radius-8)] pixel-tile ${isPrimary ? 'pixel-tile-primary' : ''}`}
     >
       <div className="mb-[var(--space-20)] flex items-center justify-center transform transition-all duration-300 group-hover:scale-110 group-hover:-translate-y-1">
-        <img 
-          src={`${BASE}emojis/${icon}.png`} 
+        <img
+          src={`${BASE}emojis/${icon}.png`}
           alt={title}
+          decoding="async"
+          loading="lazy"
           className="w-[96px] h-[96px] object-contain drop-shadow-[0_8px_16px_rgba(0,0,0,0.4)]"
           style={{ 
             imageRendering: 'pixelated',
           }}
         />
       </div>
-      <h3 className="text-[var(--font-size-sm)] font-bold mb-[var(--space-10)] text-center transition-colors duration-200 group-hover:text-white">
+      <h3 className="text-sm font-bold mb-[var(--space-10)] text-center transition-colors duration-200 group-hover:text-white">
         {title}
       </h3>
       <p className="text-text-secondary text-[11px] text-center leading-[1.6] max-w-[170px] opacity-60 group-hover:opacity-100 transition-opacity">
@@ -220,6 +222,7 @@ export default function LobbyPage() {
           <img
             src={`${BASE}logo/gochess_wordmark_dark.svg`}
             alt="GoChess"
+            decoding="async"
             className={`absolute h-[56px] md:h-[72px] w-auto ${animationPhase === 'logo' ? 'opacity-100 animate-image-typing' : 'opacity-0'}`}
           />
         </section>
@@ -241,14 +244,16 @@ export default function LobbyPage() {
               </div>
             )}
             <div className="mb-[var(--space-20)] flex items-center justify-center transform transition-all duration-300 group-hover:scale-110 group-hover:-translate-y-1">
-              <img 
-                src={`${BASE}emojis/multi_new.png`} 
+              <img
+                src={`${BASE}emojis/multi_new.png`}
                 alt="Классика онлайн"
+                decoding="async"
+                loading="lazy"
                 className="w-[96px] h-[96px] object-contain"
                 style={{ imageRendering: 'pixelated' }}
               />
             </div>
-            <h3 className="text-[var(--font-size-sm)] font-bold mb-[var(--space-10)] text-center transition-colors duration-200 group-hover:text-white">
+            <h3 className="text-sm font-bold mb-[var(--space-10)] text-center transition-colors duration-200 group-hover:text-white">
               Классика онлайн
             </h3>
             <p className="text-text-secondary text-[11px] text-center leading-[1.6] max-w-[170px] opacity-60 group-hover:opacity-100 transition-opacity">
@@ -281,7 +286,7 @@ export default function LobbyPage() {
 
         {user && recentGames.length > 0 && (
           <section className="mt-[var(--space-48)]">
-            <h3 className="text-[var(--font-size-sm)] font-bold text-text mb-[var(--space-12)] uppercase tracking-widest text-center">
+            <h3 className="text-sm font-bold text-text mb-[var(--space-12)] uppercase tracking-widest text-center">
               Последние партии
             </h3>
 
@@ -331,7 +336,7 @@ export default function LobbyPage() {
           title={isRematchChallenge(incomingChallenges[0]) ? 'Приглашение на реванш' : 'Новый вызов!'}
         >
           <div className="space-y-6 pt-4 text-center">
-             <div className="text-[var(--font-size-md)] font-bold text-text mb-2">
+             <div className="text-md font-bold text-text mb-2">
                {incomingChallenges[0].fromName}
              </div>
              <div className="text-[10px] text-text-secondary uppercase tracking-widest mb-6">

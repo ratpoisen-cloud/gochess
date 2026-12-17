@@ -47,6 +47,31 @@ export default defineConfig(() => {
       rollupOptions: {
         output: {
           manualChunks(id) {
+            // Порядок важен: сначала частные пакеты, потом общий vendor.
+            // Firebase вынесен отдельно, чтобы лобби/оффлайн не тянули один
+            // 750-КБ монстр целиком, а кэшировались независимо.
+            if (id.includes('node_modules/firebase/') || id.includes('node_modules/@firebase/')) {
+              return 'firebase'
+            }
+            if (
+              id.includes('node_modules/react-chessboard/')
+              || id.includes('node_modules/react-dnd')
+              || id.includes('node_modules/@react-dnd/')
+              || id.includes('node_modules/dnd-core/')
+            ) {
+              return 'chessboard'
+            }
+            if (
+              id.includes('node_modules/react/')
+              || id.includes('node_modules/react-dom/')
+              || id.includes('node_modules/react-router')
+              || id.includes('node_modules/@remix-run/')
+              || id.includes('node_modules/zustand/')
+              || id.includes('node_modules/use-sync-external-store/')
+              || id.includes('node_modules/scheduler/')
+            ) {
+              return 'react'
+            }
             if (id.includes('node_modules')) {
               return 'vendor'
             }

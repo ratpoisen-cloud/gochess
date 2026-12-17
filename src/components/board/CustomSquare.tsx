@@ -35,6 +35,11 @@ export interface CustomSquareData {
   isCheckmate: boolean
   defeatedKingSquare?: string | null
   bombs: string[]
+  impassableSquares?: string[]
+  blessedSquares?: string[]
+  shieldedSquares?: string[]
+  frozenSquares?: string[]
+  portalSquares?: string[]
   /** Клетка с эффектом хода и счётчик запусков. */
   moveFx: MoveFx | null
   animationDuration: number
@@ -81,6 +86,11 @@ const CustomSquare = forwardRef<HTMLDivElement, CustomSquareProps>(function Cust
     isCheckmate,
     defeatedKingSquare,
     bombs,
+    impassableSquares,
+    blessedSquares,
+    shieldedSquares,
+    frozenSquares,
+    portalSquares,
     moveFx,
     animationDuration,
     getPiece,
@@ -156,22 +166,26 @@ const CustomSquare = forwardRef<HTMLDivElement, CustomSquareProps>(function Cust
         {children}
       </div>
 
-      <div
-        key="fog"
-        className="absolute inset-0 z-10 pointer-events-none transition-opacity duration-700 ease-in-out"
-        style={{
-          backgroundColor: '#1a1c2c',
-          backgroundImage: `url(${BASE}engine/fog.svg)`,
-          backgroundSize: '1200%',
-          backgroundRepeat: 'repeat',
-          backgroundPosition: `${bgX}% ${bgY}%`,
-          backgroundBlendMode: 'overlay',
-          filter: 'grayscale(1) contrast(1.1) brightness(0.9)',
-          imageRendering: 'pixelated',
-          opacity: isSquareVisible ? 0 : 1,
-          display: visibleSquares ? 'block' : 'none'
-        }}
-      />
+      {/* Слой тумана рендерим только в режиме тумана: без него узел жил в DOM
+          всегда (display:none) — 64 лишних узла на каждой доске. Текстура —
+          растр fog.png с уже применёнными grayscale/contrast/brightness,
+          поэтому CSS-filter на клетке больше не нужен. */}
+      {visibleSquares && (
+        <div
+          key="fog"
+          className="absolute inset-0 z-10 pointer-events-none transition-opacity duration-700 ease-in-out"
+          style={{
+            backgroundColor: '#1a1c2c',
+            backgroundImage: `url(${BASE}engine/fog.png)`,
+            backgroundSize: '1200%',
+            backgroundRepeat: 'repeat',
+            backgroundPosition: `${bgX}% ${bgY}%`,
+            backgroundBlendMode: 'overlay',
+            imageRendering: 'pixelated',
+            opacity: isSquareVisible ? 0 : 1,
+          }}
+        />
+      )}
 
       {/* Ключи обязательны: без них React сверяет соседей по индексу, и при
           появлении/исчезновении подсветки эффект пыли перемонтируется —
@@ -202,6 +216,61 @@ const CustomSquare = forwardRef<HTMLDivElement, CustomSquareProps>(function Cust
           <div className="animate-pulse flex items-center justify-center" style={{ width: '45%', height: '45%', filter: 'drop-shadow(0 0 6px rgba(239, 68, 68, 0.75))' }}>
             <img src={`${BASE}emojis/spells/bomb.png`} alt="bomb" className="w-full h-full object-contain" style={{ imageRendering: 'pixelated' }} />
           </div>
+        </div>
+      )}
+
+      {impassableSquares?.includes(square) && isSquareVisible && (
+        <div key="barricade" className="absolute inset-0 flex items-center justify-center pointer-events-none z-20 border border-white/25 bg-black/35">
+          <img
+            src={`${BASE}emojis/spells/barricade.png`}
+            alt="barricade"
+            className="w-[62%] h-[62%] object-contain opacity-90"
+            style={{ imageRendering: 'pixelated', filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.8))' }}
+          />
+        </div>
+      )}
+
+      {portalSquares?.includes(square) && isSquareVisible && (
+        <div key="portal" className="absolute inset-0 flex items-center justify-center pointer-events-none z-15">
+          <img
+            src={`${BASE}emojis/spells/portal.png`}
+            alt="portal"
+            className="w-[50%] h-[50%] object-contain opacity-80 animate-pulse"
+            style={{ imageRendering: 'pixelated', filter: 'drop-shadow(0 0 6px rgba(160, 32, 240, 0.85))' }}
+          />
+        </div>
+      )}
+
+      {shieldedSquares?.includes(square) && isSquareVisible && (
+        <div key="shield" className="absolute top-[4%] left-[4%] w-[26%] h-[26%] pointer-events-none z-30">
+          <img
+            src={`${BASE}emojis/spells/shield.png`}
+            alt="shield"
+            className="w-full h-full object-contain"
+            style={{ imageRendering: 'pixelated', filter: 'drop-shadow(0 1px 3px rgba(0,0,0,0.9))' }}
+          />
+        </div>
+      )}
+
+      {blessedSquares?.includes(square) && isSquareVisible && (
+        <div key="blessed" className="absolute top-[4%] right-[4%] w-[26%] h-[26%] pointer-events-none z-30">
+          <img
+            src={`${BASE}emojis/spells/divineGrace.png`}
+            alt="blessed"
+            className="w-full h-full object-contain"
+            style={{ imageRendering: 'pixelated', filter: 'drop-shadow(0 0 4px rgba(255, 215, 0, 0.85))' }}
+          />
+        </div>
+      )}
+
+      {frozenSquares?.includes(square) && isSquareVisible && (
+        <div key="frozen" className="absolute bottom-[4%] left-[4%] w-[24%] h-[24%] pointer-events-none z-30">
+          <img
+            src={`${BASE}emojis/spells/freezing.png`}
+            alt="frozen"
+            className="w-full h-full object-contain opacity-90"
+            style={{ imageRendering: 'pixelated', filter: 'drop-shadow(0 1px 3px rgba(0,0,0,0.9))' }}
+          />
         </div>
       )}
 

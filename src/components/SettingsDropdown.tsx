@@ -53,7 +53,7 @@ export default function SettingsDropdown() {
             rounded-[var(--radius-8)] z-50 animate-dropdown-in
           ">
           <div className="p-[var(--space-16)]">
-            <h3 className="text-[var(--font-size-sm)] font-semibold mb-[var(--space-12)] text-[var(--accent-brand)]">Тема доски</h3>
+            <h3 className="text-sm font-semibold mb-[var(--space-12)] text-[var(--accent-brand)]">Тема доски</h3>
             <div className="grid grid-cols-3 max-sm:grid-cols-2 gap-[var(--space-8)] mb-[var(--space-16)]">
               {Object.values(BOARD_THEMES).map((theme) => {
                 const isActive = selectedTheme === theme.id
@@ -79,7 +79,7 @@ export default function SettingsDropdown() {
               })}
             </div>
 
-            <h3 className="text-[var(--font-size-sm)] font-semibold mb-[var(--space-12)] text-[var(--accent-brand)]">Набор фигур</h3>
+            <h3 className="text-sm font-semibold mb-[var(--space-12)] text-[var(--accent-brand)]">Набор фигур</h3>
             <div className="grid grid-cols-2 gap-[var(--space-8)]">
               {Object.values(PIECE_SETS).map((pieceSet) => {
                 const isActive = selectedPieceSet === pieceSet.id
@@ -116,10 +116,10 @@ export default function SettingsDropdown() {
               })}
             </div>
 
-            <h3 className="text-[var(--font-size-sm)] font-semibold mt-[var(--space-16)] mb-[var(--space-12)] text-[var(--accent-brand)]">Звук</h3>
+            <h3 className="text-sm font-semibold mt-[var(--space-16)] mb-[var(--space-12)] text-[var(--accent-brand)]">Звук</h3>
             <div className="space-y-[var(--space-12)]">
               <div className="flex items-center justify-between gap-[var(--space-8)]">
-                <span className="text-[var(--font-size-xs)] text-text">Звуковые эффекты</span>
+                <span className="text-xs text-text">Звуковые эффекты</span>
                 <button
                   type="button"
                   onClick={() => setSoundEnabled(!soundEnabled)}
@@ -137,7 +137,7 @@ export default function SettingsDropdown() {
                 </button>
               </div>
               <div className={`flex items-center gap-[var(--space-8)] transition-opacity ${soundEnabled ? '' : 'opacity-50'}`}>
-                <span className="text-[var(--font-size-xs)] text-text whitespace-nowrap">Громкость</span>
+                <span className="text-xs text-text whitespace-nowrap">Громкость</span>
                 <input
                   type="range"
                   min={0}

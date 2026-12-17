@@ -101,19 +101,19 @@ export default function SettingsPage() {
 
         {user && (
           <section className="mb-[var(--space-40)]">
-            <h2 className="text-[var(--font-size-lg)] font-semibold mb-[var(--space-20)] text-text tracking-[0.02em]">
+            <h2 className="text-lg font-semibold mb-[var(--space-20)] text-text tracking-[0.02em]">
               Профиль
             </h2>
             <form onSubmit={handleUpdateProfile} className="max-w-[400px] space-y-[var(--space-16)] bg-[var(--bg)] p-[var(--space-24)] rounded-[var(--radius-8)] border border-[var(--border)]">
               <div className="space-y-[var(--space-8)]">
-                <label className="text-[var(--font-size-xs)] text-[var(--accent-brand)] font-medium">
+                <label className="text-xs text-[var(--accent-brand)] font-medium">
                   Отображаемое имя
                 </label>
                 <input
                   type="text"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-[var(--radius-8)] p-[12px] text-text text-[var(--font-size-sm)] focus:outline-none focus:border-[var(--accent-brand)] transition-colors placeholder:text-[var(--input-placeholder)]"
+                  className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-[var(--radius-8)] p-[12px] text-text text-sm focus:outline-none focus:border-[var(--accent-brand)] transition-colors placeholder:text-[var(--input-placeholder)]"
                 />
               </div>
               <Button type="submit" size="sm" disabled={isUpdating || displayName === user.displayName}>
@@ -124,19 +124,19 @@ export default function SettingsPage() {
         )}
 
         <section className="mb-[var(--space-40)]">
-          <h2 className="text-[var(--font-size-lg)] font-semibold mb-[var(--space-20)] text-text tracking-[0.02em]">
+          <h2 className="text-lg font-semibold mb-[var(--space-20)] text-text tracking-[0.02em]">
             Звук
           </h2>
           <div className="max-w-[400px] bg-[var(--bg)] p-[var(--space-24)] rounded-[var(--radius-8)] border border-[var(--border)] space-y-[var(--space-20)]">
             <div className="flex items-center justify-between gap-[var(--space-16)]">
-              <span className="text-[var(--font-size-sm)] text-text">Звуковые эффекты</span>
+              <span className="text-sm text-text">Звуковые эффекты</span>
               <button
                 type="button"
                 onClick={() => setSoundEnabled(!soundEnabled)}
                 aria-pressed={soundEnabled}
                 className={`
                   px-[var(--space-16)] py-[6px] rounded-[var(--btn-radius)] border
-                  text-[var(--font-size-xs)] font-bold uppercase tracking-widest transition-colors
+                  text-xs font-bold uppercase tracking-widest transition-colors
                   ${soundEnabled
                     ? 'border-[var(--accent-brand)] text-[var(--accent-brand)] bg-[color-mix(in_srgb,var(--accent-brand)_12%,transparent)]'
                     : 'border-[var(--border)] text-[var(--text-secondary)] hover:border-[color-mix(in_srgb,var(--accent-brand)_40%,var(--border))]'
@@ -149,10 +149,10 @@ export default function SettingsPage() {
 
             <div className={`space-y-[var(--space-8)] transition-opacity ${soundEnabled ? '' : 'opacity-50'}`}>
               <div className="flex items-center justify-between">
-                <label htmlFor="sound-volume" className="text-[var(--font-size-sm)] text-text">
+                <label htmlFor="sound-volume" className="text-sm text-text">
                   Громкость
                 </label>
-                <span className="text-[var(--font-size-xs)] text-[var(--text-secondary)] tabular-nums">
+                <span className="text-xs text-[var(--text-secondary)] tabular-nums">
                   {soundVolume}%
                 </span>
               </div>
@@ -173,7 +173,7 @@ export default function SettingsPage() {
         </section>
 
         <section className="mb-[var(--space-40)]">
-          <h2 className="text-[var(--font-size-lg)] font-semibold mb-[var(--space-20)] text-text tracking-[0.02em]">
+          <h2 className="text-lg font-semibold mb-[var(--space-20)] text-text tracking-[0.02em]">
             Тема доски
           </h2>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-[var(--space-16)]">
@@ -200,7 +200,7 @@ export default function SettingsPage() {
                   }}
                 >
                   <ThemePreview white={theme.whiteSquare} black={theme.blackSquare} />
-                  <span className="text-[var(--font-size-sm)] text-text font-medium text-center">{theme.label}</span>
+                  <span className="text-sm text-text font-medium text-center">{theme.label}</span>
                 </button>
               )
             })}
@@ -208,7 +208,7 @@ export default function SettingsPage() {
         </section>
 
         <section>
-          <h2 className="text-[var(--font-size-lg)] font-semibold mb-[var(--space-20)] text-text tracking-[0.02em]">
+          <h2 className="text-lg font-semibold mb-[var(--space-20)] text-text tracking-[0.02em]">
             Набор фигур
           </h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-[var(--space-16)]">
@@ -235,7 +235,7 @@ export default function SettingsPage() {
                   }}
                 >
                   <PiecePreview pieceSetId={pieceSet.id} />
-                  <span className="text-[var(--font-size-sm)] text-text font-medium">{pieceSet.label}</span>
+                  <span className="text-sm text-text font-medium">{pieceSet.label}</span>
                 </button>
               )
             })}

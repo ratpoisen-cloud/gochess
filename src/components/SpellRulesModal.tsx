@@ -52,7 +52,7 @@ export default function SpellRulesModal({ isOpen, onClose, playerColor = null }:
                 {index + 1}
               </div>
               <div>
-                <h4 className="text-[var(--font-size-sm)] font-bold tracking-wide mb-1">{rule.title}</h4>
+                <h4 className="text-sm font-bold tracking-wide mb-1">{rule.title}</h4>
                 <p className="text-[11px] text-text-secondary leading-[1.6]">{rule.body}</p>
               </div>
             </div>
@@ -60,7 +60,7 @@ export default function SpellRulesModal({ isOpen, onClose, playerColor = null }:
         </div>
 
         <div>
-          <h4 className="text-[var(--font-size-sm)] font-bold uppercase tracking-widest mb-1">Заклинания</h4>
+          <h4 className="text-sm font-bold uppercase tracking-widest mb-1">Заклинания</h4>
           <p className="text-[11px] text-text-secondary leading-[1.6] mb-3">
             Порядок — по открытию в игре. Заклинания требуют ману (💧): часть доступна только одной стороне.
           </p>
@@ -83,7 +83,7 @@ export default function SpellRulesModal({ isOpen, onClose, playerColor = null }:
 
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-baseline gap-x-2 mb-1">
-                      <span className="font-bold text-[var(--font-size-sm)]">{details.name}</span>
+                      <span className="font-bold text-sm">{details.name}</span>
                       <span className="text-[10px] uppercase tracking-widest text-[#70c0ff] font-bold">
                         💧 {spellManaCost(spell)}
                       </span>

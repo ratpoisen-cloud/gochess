@@ -140,21 +140,22 @@ export const SpellBar: React.FC<SpellBarProps> = ({
                   {details.name}
                 </span>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[8px] font-bold text-[#5db4ff]">
-                    💧{MANA_COSTS[tooltip.spell]}
+                  <span className="inline-flex items-center gap-1 text-[9px] font-bold text-[#5db4ff]">
+                    <span className="w-1.5 h-1.5 bg-[#5db4ff] inline-block" />
+                    {MANA_COSTS[tooltip.spell]}
                   </span>
-                  <span className={`text-[7px] font-bold px-1.5 py-0.5 rounded uppercase ${isTerminal ? 'text-[var(--danger)]' : 'text-[var(--accent-brand)]'}`}
+                  <span className={`text-[8px] font-bold px-1.5 py-0.5 rounded uppercase ${isTerminal ? 'text-[var(--danger)]' : 'text-[var(--accent-brand)]'}`}
                     style={{ backgroundColor: isTerminal ? 'rgba(193,90,90,0.15)' : 'rgba(163,193,143,0.15)' }}>
                     {details.type}
                   </span>
                 </div>
               </div>
               {isLocked && (
-                <p className="text-[8px] text-[var(--danger)] font-bold mb-1">
+                <p className="text-[9px] text-[var(--danger)] font-bold mb-1">
                   Блокировка до {unlockTurn} хода
                 </p>
               )}
-              <p className="text-[9px] leading-relaxed text-text-secondary">
+              <p className="text-[10px] leading-relaxed text-text-secondary">
                 {details.desc}
               </p>
             </div>

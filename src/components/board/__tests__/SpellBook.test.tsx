@@ -25,10 +25,10 @@ describe('SpellBook', () => {
     )
 
     expect(screen.getByText('Книга заклинаний')).toBeTruthy()
-    expect(screen.getByText('3')).toBeTruthy()
-    expect(screen.getByText('4')).toBeTruthy()
+    expect(screen.getAllByText('3').length).toBeGreaterThanOrEqual(1)
+    expect(screen.getAllByText('4').length).toBeGreaterThanOrEqual(1)
     expect(screen.getByText('/ 10')).toBeTruthy()
-    expect(screen.getByText('+1💧 каждый ход')).toBeTruthy()
+    expect(screen.getByText('+1 каждый ход')).toBeTruthy()
   })
 
   it('renders color-specific spells for white', () => {

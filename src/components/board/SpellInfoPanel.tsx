@@ -69,7 +69,7 @@ export const SpellInfoPanel: React.FC<SpellInfoPanelProps> = ({ spell, turnNumbe
     return (
       <div className="h-full flex flex-col items-center justify-center p-6 text-center border border-[var(--border)] rounded-[var(--radius-14)] bg-white/[0.02]">
         <span className="text-4xl mb-4 opacity-20">🪄</span>
-        <p className="text-[var(--font-size-xs)] text-text-secondary opacity-40 uppercase tracking-widest leading-relaxed">
+        <p className="text-xs text-text-secondary opacity-40 uppercase tracking-widest leading-relaxed">
           Наведите на заклинание,<br />чтобы узнать его силу
         </p>
       </div>
@@ -83,7 +83,7 @@ export const SpellInfoPanel: React.FC<SpellInfoPanelProps> = ({ spell, turnNumbe
   return (
     <div className="h-full flex flex-col p-[var(--space-16)] border border-[var(--accent-brand)] rounded-[var(--radius-14)] bg-[var(--surface-elevated)] shadow-xl animate-modal-pixel-in">
       <div className="flex items-center justify-between mb-[var(--space-12)]">
-        <h3 className="text-[var(--font-size-md)] font-bold text-[var(--accent-brand)] uppercase tracking-wider">
+        <h3 className="text-md font-bold text-[var(--accent-brand)] uppercase tracking-wider">
           {details.name}
         </h3>
         <div className="flex items-center gap-1.5">

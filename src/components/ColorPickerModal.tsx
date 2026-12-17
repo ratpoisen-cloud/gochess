@@ -326,7 +326,7 @@ export default function ColorPickerModal({
                 type="text"
                 readOnly
                 value={roomUrl}
-                className="flex-1 min-w-0 bg-transparent text-text text-[var(--font-size-xs)] outline-none truncate select-all"
+                className="flex-1 min-w-0 bg-transparent text-text text-xs outline-none truncate select-all"
                 onClick={(e) => (e.target as HTMLInputElement).select()}
               />
               <button

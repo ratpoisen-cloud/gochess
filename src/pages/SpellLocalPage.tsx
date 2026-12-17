@@ -74,6 +74,7 @@ export default function SpellLocalPage() {
 
   useEffect(() => {
     setPendingTarget(null)
+    setHoveredSquare(null)
   }, [activeSpell])
 
   const getSquareCenter = (square: string) => {
@@ -92,6 +93,25 @@ export default function SpellLocalPage() {
     if (spellState.pendingBlastMine) bombs.push(spellState.pendingBlastMine.square)
     return bombs
   }, [spellState.bombs, spellState.pendingBlastMine])
+
+  const activeSpellOverlays = useMemo(() => {
+    const impassable = Object.keys(spellState.impassableSquares || {}).filter(
+      sq => spellState.impassableSquares[sq] > halfMoveCount
+    )
+    const blessed = Object.keys(spellState.blessedSquares || {}).filter(
+      sq => spellState.blessedSquares[sq] > halfMoveCount
+    )
+    const shielded = Object.keys(spellState.shieldedSquares || {}).filter(
+      sq => spellState.shieldedSquares[sq] > halfMoveCount
+    )
+    const frozen = Object.keys(spellState.frozenSquares || {}).filter(
+      sq => spellState.frozenSquares[sq] > halfMoveCount
+    )
+    const portals = spellState.portals && spellState.portals.expiry > halfMoveCount
+      ? [spellState.portals.from, spellState.portals.to]
+      : []
+    return { impassable, blessed, shielded, frozen, portals }
+  }, [spellState, halfMoveCount])
 
   const prevBombsRef = useRef<Record<string, string>>({})
   useEffect(() => {
@@ -291,6 +311,45 @@ export default function SpellLocalPage() {
       }
     }
 
+    if (activeSpell === 'barricade' && previewTarget) {
+      const occupied = !!engine.getPiece(previewTarget) || (spellState.impassableSquares?.[previewTarget] ?? 0) > halfMoveCount
+      styles[previewTarget] = {
+        ...styles[previewTarget],
+        background: occupied ? 'rgba(255, 68, 68, 0.3)' : 'rgba(126, 184, 126, 0.35)',
+        boxShadow: occupied ? 'inset 0 0 10px rgba(255, 68, 68, 0.7)' : 'inset 0 0 10px rgba(126, 184, 126, 0.8)',
+      }
+    }
+
+    if (activeSpell === 'chainLightning' && previewTarget) {
+      const targetPiece = engine.getPiece(previewTarget)
+      const validTarget = targetPiece && targetPiece.color !== turn && targetPiece.type !== 'k'
+      styles[previewTarget] = {
+        ...styles[previewTarget],
+        background: validTarget ? 'rgba(93, 180, 255, 0.45)' : 'rgba(255, 68, 68, 0.25)',
+        boxShadow: validTarget ? 'inset 0 0 12px rgba(120, 224, 255, 0.9)' : 'inset 0 0 8px rgba(255, 68, 68, 0.5)',
+      }
+      if (validTarget) {
+        const col = previewTarget.charCodeAt(0) - 97
+        const row = parseInt(previewTarget[1])
+        const dirs: [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1]]
+        for (const [dc, dr] of dirs) {
+          const nc = col + dc
+          const nr = row + dr
+          if (nc >= 0 && nc < 8 && nr >= 1 && nr <= 8) {
+            const nSq = `${String.fromCharCode(nc + 97)}${nr}`
+            const np = engine.getPiece(nSq)
+            if (np && np.color !== turn && np.type !== 'k') {
+              styles[nSq] = {
+                ...styles[nSq],
+                background: 'rgba(255, 230, 100, 0.38)',
+                boxShadow: 'inset 0 0 10px rgba(93, 180, 255, 0.85)',
+              }
+            }
+          }
+        }
+      }
+    }
+
     Object.keys(spellState.frozenSquares).forEach(sq => {
       if (spellState.frozenSquares[sq] > halfMoveCount) {
         styles[sq] = {
@@ -346,18 +405,27 @@ export default function SpellLocalPage() {
       }
     }
 
+    Object.keys(spellState.blessedSquares || {}).forEach(sq => {
+      if (spellState.blessedSquares[sq] > halfMoveCount) {
+        styles[sq] = {
+          ...styles[sq],
+          boxShadow: '0 0 14px rgba(255, 215, 0, 0.45), inset 0 0 10px rgba(255, 235, 130, 0.55)'
+        }
+      }
+    })
+
     Object.keys(spellState.impassableSquares).forEach(sq => {
       if (spellState.impassableSquares[sq] > halfMoveCount) {
         styles[sq] = {
           ...styles[sq],
-          background: 'rgba(40, 40, 40, 0.6)',
-          boxShadow: 'inset 0 0 15px rgba(0, 0, 0, 0.5)',
+          background: 'rgba(24, 26, 30, 0.72)',
+          boxShadow: 'inset 0 0 12px rgba(0, 0, 0, 0.8)',
         }
       }
     })
 
     return styles
-  }, [activeSpell, previewTarget, spellState, halfMoveCount, portalStart, mirageStart])
+  }, [activeSpell, previewTarget, spellState, halfMoveCount, portalStart, mirageStart, turn, engine])
 
   const getStatusMessage = () => {
     if (isGameOver) return winner ? `Победа ${winner === 'w' ? 'белых' : 'чёрных'}!` : 'Ничья!'
@@ -371,7 +439,9 @@ export default function SpellLocalPage() {
       if (activeSpell === 'freeze') return 'Выберите центр области 3x3'
       if (activeSpell === 'blast') return 'Выберите место для мины'
       if (activeSpell === 'divineGrace') return 'Выберите центр снятия заморозки'
-      if (activeSpell === 'shadowGrave') return 'Выберите свою фигуру для жертвы'
+      if (activeSpell === 'shadowGrave') return 'Выберите вражескую фигуру для уничтожения'
+      if (activeSpell === 'barricade') return 'Выберите пустую клетку для барьера'
+      if (activeSpell === 'chainLightning') return 'Выберите вражескую фигуру для молнии'
       if (activeSpell === 'berserk') return 'Выберите фигуру для превращения'
       if (activeSpell === 'jump') return 'Выберите фигуру для прыжка'
       if (activeSpell === 'shield') return 'Выберите фигуру для щита'
@@ -389,7 +459,7 @@ export default function SpellLocalPage() {
                     className="mx-auto mb-[var(--space-12)] grid grid-cols-3 items-center px-[var(--space-8)]"
                     style={{ width: stableWidth || '100%', maxWidth: '100%' }}
                   >
-                    <div className="flex items-center gap-[var(--space-8)] text-[var(--font-size-sm)] font-bold">
+                    <div className="flex items-center gap-[var(--space-8)] text-sm font-bold">
                       <img
                         src={`${BASE}emojis/online/magic.png`}
                         alt="magic"
@@ -420,11 +490,11 @@ export default function SpellLocalPage() {
 
                     <div className="text-right">
                       {isGameOver ? (
-                        <span className="text-[var(--font-size-sm)] font-bold text-text-secondary opacity-60 uppercase tracking-widest">
+                        <span className="text-sm font-bold text-text-secondary opacity-60 uppercase tracking-widest">
                           Игра окончена
                         </span>
                       ) : (
-                        <span className={`text-[var(--font-size-sm)] font-bold uppercase tracking-widest ${
+                        <span className={`text-sm font-bold uppercase tracking-widest ${
                           turn === 'w' ? 'text-[var(--accent-brand)] animate-pulse' : 'text-text opacity-60'
                         }`}>
                           Ход {turn === 'w' ? 'белых' : 'чёрных'}
@@ -477,14 +547,21 @@ export default function SpellLocalPage() {
                         legalMoves={legalMoves}
                         onDrop={onDrop}
                         onSquareClick={onSquareClick}
-                        onSquareMouseEnter={(square) => setHoveredSquare(square)}
-                        onSquareMouseLeave={() => setHoveredSquare(null)}
+                        // Только при выбранном заклинании: иначе каждое движение
+                        // мыши по клеткам перерисовывает всю страницу (как в GamePage).
+                        onSquareMouseEnter={activeSpell ? (square: string) => setHoveredSquare(square) : undefined}
+                        onSquareMouseLeave={activeSpell ? () => setHoveredSquare(null) : undefined}
                         boardWidth={stableWidth}
                         boardOrientation="white"
                         customSquareStyles={customSquareStyles}
                         arePiecesDraggable={!isGameOver && !activeSpell}
                         customCursor={activeSpell ? 'crosshair' : undefined}
                         bombs={activeBombs}
+                        impassableSquares={activeSpellOverlays.impassable}
+                        blessedSquares={activeSpellOverlays.blessed}
+                        shieldedSquares={activeSpellOverlays.shielded}
+                        frozenSquares={activeSpellOverlays.frozen}
+                        portalSquares={activeSpellOverlays.portals}
                         defeatedKingSquare={defeatedKingSquare}
                         endGameEmojis={endGameEmojis}
                         gameOverGray={isGameOver && !!winner && winner !== turn}

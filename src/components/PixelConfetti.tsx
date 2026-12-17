@@ -7,8 +7,6 @@ interface Particle {
   color: string
   vx: number
   vy: number
-  rotation: number
-  rotationSpeed: number
   isFeather?: boolean
   swayPhase: number
   swaySpeed: number
@@ -105,8 +103,6 @@ export default function PixelConfetti({ boardMode, lightSquareColor, darkSquareC
           color: COLORS[Math.floor(Math.random() * COLORS.length)],
           vx: Math.cos(angle) * baseForce * fFactor,
           vy: Math.sin(angle) * baseForce * fFactor - (isInsideBoard ? 3 : 0) - (isFeather ? 2 : 0),
-          rotation: Math.random() * Math.PI * 2,
-          rotationSpeed: (Math.random() - 0.5) * 0.2,
           isFeather,
           swayPhase: Math.random() * Math.PI * 2,
           swaySpeed: Math.random() * 0.02 + 0.01,
@@ -135,6 +131,7 @@ export default function PixelConfetti({ boardMode, lightSquareColor, darkSquareC
 
       elapsed += deltaMs
 
+      // Физика — отдельным проходом, отрисовка — вторым (ниже).
       particles.forEach((p) => {
         p.age += deltaMs
         if (p.isFeather) {
@@ -152,8 +149,6 @@ export default function PixelConfetti({ boardMode, lightSquareColor, darkSquareC
         p.x += p.vx
         p.y += p.vy
 
-        p.rotation += p.rotationSpeed
-
         if (isInsideBoard) {
           // Только дно: частицы, долетевшие до краёв, просто уходят за
           // край и обрезаются overflow-hidden контейнером. Старые боковые
@@ -165,19 +160,22 @@ export default function PixelConfetti({ boardMode, lightSquareColor, darkSquareC
             p.vx *= 0.95
           }
         }
-
-        // Гаснет поштучно: у каждой частицы свой срок, общий fade не нужен.
-        const fadeIn = Math.min(1, p.age / 150)
-        const fadeOut = Math.max(0, 1 - Math.max(0, p.age - (p.life - FADE_MS)) / FADE_MS)
-        ctx.globalAlpha = fadeIn * fadeOut
-
-        ctx.save()
-        ctx.translate(p.x, p.y)
-        ctx.rotate(p.rotation)
-        ctx.fillStyle = p.color
-        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size)
-        ctx.restore()
       })
+
+      // Пиксельные квадраты без rotate: поворот только размывал пиксель-арт
+      // и стоил save/translate/rotate/restore на каждую частицу в каждом
+      // кадре. Рисуем fillRect по целым координатам, группируя по цвету —
+      // один fillStyle на группу (alpha по-прежнему поштучная: fadeIn/fadeOut).
+      for (const color of COLORS) {
+        ctx.fillStyle = color
+        for (const p of particles) {
+          if (p.color !== color) continue
+          const fadeIn = Math.min(1, p.age / 150)
+          const fadeOut = Math.max(0, 1 - Math.max(0, p.age - (p.life - FADE_MS)) / FADE_MS)
+          ctx.globalAlpha = fadeIn * fadeOut
+          ctx.fillRect(Math.round(p.x - p.size / 2), Math.round(p.y - p.size / 2), p.size, p.size)
+        }
+      }
 
       ctx.globalAlpha = 1
 

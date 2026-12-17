@@ -690,7 +690,7 @@ export default function IchiOpeningsPage() {
           {/* Каталог дебютов (справочник) */}
           {tab === 'reference' && (
             <div className="mt-[var(--space-24)]">
-              <h3 className="text-center text-[var(--font-size-sm)] font-bold text-text mb-[var(--space-16)] uppercase tracking-widest">
+              <h3 className="text-center text-sm font-bold text-text mb-[var(--space-16)] uppercase tracking-widest">
                 Каталог дебютов
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-[var(--space-16)]">

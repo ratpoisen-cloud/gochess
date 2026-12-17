@@ -227,18 +227,15 @@ src/
 |-----------|------|----------|
 | 🟡 Сред | `SpellChessEngine` | `moves()` verbose mode возвращает не-verbose формат |
 | 🟡 Сред | `MagicVFX.tsx` | Звуки заклинаний не реализованы — используют `'move'` звук |
-| 🟡 Сред | 20 файлов в `src/` (78 мест) | `text-[var(--font-size-*)]` Tailwind генерирует как `color: var(--font-size-*)` (невалидное значение) → перебивает заданный цвет текста и НЕ задаёт размер шрифта. **Решение:** `text-xs` / `text-sm` (алиасы в `tailwind.config.js` → `fontSize`), а не arbitrary-значение |
-| 🟢 Низ | `PixelConfetti.tsx` | `canvas.scale()` при resize накапливается (без сброса transform) |
 | 🟢 Низ | `spellChessEngine.ts` | Отсутствует promotion для Spell Chess |
 | 🟢 Низ | `firestore.indexes.json` | Нужен индекс для challenges (status, toId, createdAt) |
-| 🟢 Низ | `public/sw.js` | SW падает с 206 Partial Response при кэшировании аудио |
-| 🟢 Низ | `vite.config.ts:7` | Хардкод `base: '/gochess/'` — сломает локальный dev |
 | 🔴 Крит | CI (GitHub Actions) | TypeScript 5.5+ сужает `gameMode` после `===` проверок внутри объекта. **Решение:** выносить сравнения в булевы константы или использовать `as string` |
 
 ## ✅ Исправленные баги
 
 | Баг | Файлы | Описание |
 |-----|-------|----------|
+| ✅ Perf-аудит визуала (`VISUAL_PERF_AUDIT.md`, волны 0–4) | `CustomSquare.tsx`, `BoardPreview.tsx`, `SpellLocalPage.tsx`, `vite.config.ts`, `soundManager.ts`, `index.html`, `index.css`, `MagicVFX.tsx`, `PixelConfetti.tsx`, `ChessBoard.tsx`, `docs/perf/baseline.md` | Туман: `fog.svg` 554 КБ + CSS-filter на 64 клетках → растр `fog.png` 2,2 КБ с запечённым grayscale/contrast/brightness, слой только при тумане. Hover в `SpellLocalPage` не перерисовывает страницу без выбранного заклинания. Бандл: `vendor` 752 КБ → `firebase` 480 КБ + `react` 171 КБ + `chessboard` 97 КБ + `vendor` 3 КБ, без circular warnings (дальше Firebase не делим — circular у `@firebase/*`). Звук: preload на старте убран (лениво при первом `play()`), `hegrenade-1.wav` 70 КБ → MP3 ≈16 КБ, неиспользуемые файлы из `public/sounds/` удалены (828 → 300 КБ). Шрифт `Press Start 2P` — локальные woff2 (latin+cyrillic, ≈7 КБ), без Google Fonts. Логотип: 1904 rect слиты в 44 пути, 115 КБ → 1 КБ, попиксельно идентичен. Конфетти без `rotate`, частицы `MagicVFX` с потолком 400, `prefers-reduced-motion` глушит `animate-pulse/bounce`, тень фигур — через `--piece-shadow` (отключается при drag/анимации хода) |
 | ✅ Доска маленького размера при загрузке | `useBoardWidth.ts`, `BotPage.tsx`, `GamePage.tsx`, `index.css` | `useLayoutEffect` заменён на `useEffect`, добавлен `stableWidth` с debounce 150ms и порогом 300px, убран `key={stableWidth}` (вызывал remount при resize), убраны `!important` хаки в CSS |
 | ✅ Настройки недоступны без авторизации | `LobbyPage.tsx` | Добавлена кнопка-шестерёнка в хедер лобби, доступна всем |
 | ✅ Hover-превью ходов | `ChessBoard.tsx` | При наведении на фигуру показываются доступные ходы с корректными цветами темы |

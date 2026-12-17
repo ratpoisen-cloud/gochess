@@ -29,7 +29,7 @@ export default function UserMenu() {
         onClick={() => setIsOpen(!isOpen)}
         className="flex items-center gap-[var(--space-8)] p-[6px_4px] focus:outline-none group"
       >
-        <span className="text-[var(--font-size-sm)] font-bold text-text-secondary group-hover:text-text transition-colors uppercase tracking-widest">
+        <span className="text-sm font-bold text-text-secondary group-hover:text-text transition-colors uppercase tracking-widest">
           {user.displayName}
         </span>
       </button>
@@ -40,7 +40,7 @@ export default function UserMenu() {
           style={{ background: 'var(--bg)' }}
         >
           <div className="p-[var(--space-12)] border-b border-[var(--border)] bg-[rgba(255,255,255,0.02)]">
-            <p className="text-[var(--font-size-xs)] font-bold text-[var(--accent-brand)] uppercase tracking-widest text-center">
+            <p className="text-xs font-bold text-[var(--accent-brand)] uppercase tracking-widest text-center">
               Аккаунт
             </p>
           </div>
@@ -49,7 +49,7 @@ export default function UserMenu() {
             <Link
               to="/settings"
               onClick={() => setIsOpen(false)}
-              className="flex items-center gap-[var(--space-12)] w-full p-[10px_12px] text-[var(--font-size-sm)] text-text-secondary hover:text-[var(--accent-brand)] hover:bg-[color-mix(in_srgb,var(--accent-brand)_15%,transparent)] rounded-[var(--radius-8)] transition-all uppercase tracking-wider font-bold"
+              className="flex items-center gap-[var(--space-12)] w-full p-[10px_12px] text-sm text-text-secondary hover:text-[var(--accent-brand)] hover:bg-[color-mix(in_srgb,var(--accent-brand)_15%,transparent)] rounded-[var(--radius-8)] transition-all uppercase tracking-wider font-bold"
             >
               Настройки
             </Link>
@@ -58,7 +58,7 @@ export default function UserMenu() {
                 setIsOpen(false)
                 signOut()
               }}
-              className="flex items-center gap-[var(--space-12)] w-full p-[10px_12px] text-[var(--font-size-sm)] text-[var(--danger)] hover:bg-[var(--danger-soft)] rounded-[var(--radius-8)] transition-all mt-[4px] uppercase tracking-wider font-bold"
+              className="flex items-center gap-[var(--space-12)] w-full p-[10px_12px] text-sm text-[var(--danger)] hover:bg-[var(--danger-soft)] rounded-[var(--radius-8)] transition-all mt-[4px] uppercase tracking-wider font-bold"
             >
               Выйти
             </button>
